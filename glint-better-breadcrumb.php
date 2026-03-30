@@ -109,18 +109,14 @@ class Dynamic_Breadcrumb_Builder {
                     </tr>
 
                     <tr valign="top">
-                        <th scope="row">Actived Page Templates</th>
+                        <th scope="row">Actived single Templates</th>
                         <td>
-                            <?php if ( empty($page_templates) ) : ?>
-                                <p>No page template found.</p>
-                            <?php else : ?>
-                                <?php foreach ( $page_templates as $file => $name ) : ?>
-                                    <label style="display:block; margin-bottom:5px;">
-                                        <input type="checkbox" name="dbb_active_templates[]" value="<?php echo esc_attr( $file ); ?>" <?php checked( in_array( $file, $active_templates ) ); ?> />
-                                        <?php echo esc_html( $name ); ?> (<?php echo esc_html( $file ); ?>)
-                                    </label>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
+                            <?php foreach ( $post_types as $pt ) : ?>
+                                <label style="margin-right: 15px;">
+                                    <input type="checkbox" name="dbb_active_archive_post_types[]" value="<?php echo esc_attr( $pt->name ); ?>" <?php checked( in_array( $pt->name, $active_archive_post_types ) ); ?> />
+                                    <?php echo esc_html( $pt->label ); ?>
+                                </label>
+                            <?php endforeach; ?>
                         </td>
                     </tr>
 
@@ -175,7 +171,7 @@ class Dynamic_Breadcrumb_Builder {
         }
 
         // Check iof the Singular is actived
-        if ( is_singular( $active_post_types ) && ! is_singular( $active_archive_post_types ) ) {
+        if ( is_singular( $active_post_types ) && ! is_singular( $active_archive_post_types )) {
             $is_target_singular = true;
         }
 
