@@ -18,8 +18,7 @@ class Dynamic_Breadcrumb_Builder {
         // Register backend
         add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
         add_action( 'admin_init', array( $this, 'register_settings' ) );
-
-        // 前端加载脚本
+        // add frontend script
         add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_scripts' ) );
     }
 
@@ -37,7 +36,7 @@ class Dynamic_Breadcrumb_Builder {
     }
 
     /**
-     * 注册设置选项
+     * register setting
      */
     public function register_settings() {
         register_setting( 'dbb_settings_group', 'dbb_breadcrumb_selector' );
@@ -45,10 +44,11 @@ class Dynamic_Breadcrumb_Builder {
         register_setting( 'dbb_settings_group', 'dbb_active_post_types' );
         register_setting( 'dbb_settings_group', 'dbb_active_archives' );
         register_setting( 'dbb_settings_group', 'dbb_active_templates' );
+        register_setting( 'dbb_settings_group', 'dbb_active_archive_post_types' ); 
     }
 
     /**
-     * 渲染后台设置页面
+     * render backend page
      */
     public function render_settings_page() {
         // get all public Post Types
@@ -61,6 +61,7 @@ class Dynamic_Breadcrumb_Builder {
         $active_post_types = get_option( 'dbb_active_post_types', array( 'post', 'product' ) ) ?: array();
         $active_archives   = get_option( 'dbb_active_archives', array( 'category', 'product_cat' ) ) ?: array();
         $active_templates  = get_option( 'dbb_active_templates', array() ) ?: array();
+        $active_archive_post_types = get_option( 'dbb_active_archive_post_types', array() ) ?: array();
 
         ?>
         <div class="wrap">
@@ -123,6 +124,22 @@ class Dynamic_Breadcrumb_Builder {
                         </td>
                     </tr>
 
+                    <tr valign="top">
+                        <th scope="row">Actived Page Templates</th>
+                        <td>
+                            <?php if ( empty($page_templates) ) : ?>
+                                <p>No post template found</p>
+                            <?php else : ?>
+                                <?php foreach ( $page_templates as $file => $name ) : ?>
+                                    <label style="display:block; margin-bottom:5px;">
+                                        <input type="checkbox" name="dbb_active_templates[]" value="<?php echo esc_attr( $file ); ?>" <?php checked( in_array( $file, $active_templates ) ); ?> />
+                                        <?php echo esc_html( $name ); ?> (<?php echo esc_html( $file ); ?>)
+                                    </label>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+
                 </table>
                 <?php submit_button(); ?>
             </form>
@@ -137,6 +154,7 @@ class Dynamic_Breadcrumb_Builder {
         $active_post_types = get_option( 'dbb_active_post_types', array( 'post', 'product' ) ) ?: array();
         $active_archives   = get_option( 'dbb_active_archives', array( 'category', 'product_cat' ) ) ?: array();
         $active_templates  = get_option( 'dbb_active_templates', array() ) ?: array();
+        $active_archive_post_types = get_option( 'dbb_active_archive_post_types', array() ) ?: array();
 
         $is_target_archive = false;
         $is_target_singular = false;
@@ -152,10 +170,12 @@ class Dynamic_Breadcrumb_Builder {
             if ( in_array( $current_template, $active_templates ) ) {
                 $is_target_archive = true;
             }
+        }elseif ( is_singular( $active_archive_post_types ) ) {
+            $is_target_archive = true;
         }
 
         // Check iof the Singular is actived
-        if ( is_singular( $active_post_types ) ) {
+        if ( is_singular( $active_post_types ) && ! is_singular( $active_archive_post_types ) ) {
             $is_target_singular = true;
         }
 
